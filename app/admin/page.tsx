@@ -110,7 +110,7 @@ export default function AdminDashboard() {
 
   const downloadCSV = () => {
     const rows = [
-      ['Party Name', 'Code', 'Seats', 'Friday Invite', 'RSVP Submitted',
+      ['Party Name', 'Code', 'Seats', 'Friday Invite', 'Sunday Invite', 'RSVP Submitted',
        'Guest Name', 'Attending Friday', 'Attending Saturday', 'Attending Sunday',
        'Meal Choice', 'Dietary Restrictions']
     ]
@@ -118,6 +118,7 @@ export default function AdminDashboard() {
       if (party.guests.length === 0) {
         rows.push([party.party_name, party.code, String(party.max_guests),
           party.invited_friday ? 'Yes' : 'No',
+          party.invited_sunday ? 'Yes' : 'No',
           party.rsvp_submitted_at ? new Date(party.rsvp_submitted_at).toLocaleDateString() : 'No response',
           '', '', '', '', '', ''])
       } else {
@@ -125,13 +126,14 @@ export default function AdminDashboard() {
           rows.push([
             party.party_name, party.code, String(party.max_guests),
             party.invited_friday ? 'Yes' : 'No',
+            party.invited_sunday ? 'Yes' : 'No',
             party.rsvp_submitted_at ? new Date(party.rsvp_submitted_at).toLocaleDateString() : 'No response',
             guest.name || '(unnamed)',
             party.invited_friday ? (guest.attending_friday === true ? 'Attending' : guest.attending_friday === false ? 'Declined' : 'Pending') : 'N/A',
             guest.attending === true ? 'Attending' : guest.attending === false ? 'Declined' : 'Pending',
             party.invited_sunday ? (guest.attending_sunday === true ? 'Attending' : guest.attending_sunday === false ? 'Declined' : 'Pending') : 'N/A',
-            guest.meal_choice || '—',
-            guest.dietary_restrictions || '—',
+            guest.attending ? (guest.meal_choice || '—') : '—',
+            guest.attending ? (guest.dietary_restrictions || '—') : '—',
           ])
         }
       }
@@ -319,8 +321,8 @@ export default function AdminDashboard() {
       attending: editForm.attending,
       attending_friday: editForm.attending_friday,
       attending_sunday: editForm.attending_sunday,
-      meal_choice: editForm.meal_choice,
-      dietary_restrictions: editForm.dietary_restrictions,
+      meal_choice: editForm.attending ? editForm.meal_choice : null,
+      dietary_restrictions: editForm.attending ? editForm.dietary_restrictions : null,
     }).eq('id', editingGuest)
     setEditingGuest(null)
     fetchData()
@@ -341,12 +343,12 @@ export default function AdminDashboard() {
   const totalDeclined = parties.flatMap(p => p.guests).filter(g => g.attending === false).length
   const fridayAttending = parties.filter(p => p.invited_friday).flatMap(p => p.guests).filter(g => g.attending_friday).length
   const sundayAttending = parties.filter(p => p.invited_sunday).flatMap(p => p.guests).filter(g => g.attending_sunday).length
-  const allGuests = parties.flatMap(p => p.guests)
+  const attendingGuests = parties.flatMap(p => p.guests).filter(g => g.attending === true)
   const mealCounts = mealOptions.reduce((acc, opt) => {
-    acc[opt.value] = allGuests.filter(g => g.meal_choice === opt.value).length
+    acc[opt.value] = attendingGuests.filter(g => g.meal_choice === opt.value).length
     return acc
   }, {} as Record<string, number>)
-  const unknownMeals = allGuests
+  const unknownMeals = attendingGuests
     .filter(g => g.meal_choice && !mealOptions.find(o => o.value === g.meal_choice))
     .reduce((acc, g) => {
       acc[g.meal_choice!] = (acc[g.meal_choice!] || 0) + 1
@@ -448,7 +450,7 @@ export default function AdminDashboard() {
             <span style={{ fontSize: '13px', color: 'var(--muted)', fontWeight: 300 }}>
               {rsvpOpen
                 ? 'Guests can currently submit RSVPs.'
-                : 'RSVP page is hidden and disabled for guests.'}
+                : 'RSVP page shows a closed message to guests.'}
             </span>
           </div>
         </div>

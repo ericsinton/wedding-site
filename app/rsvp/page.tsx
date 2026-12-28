@@ -146,7 +146,7 @@ export default function RSVPPage() {
     if (party.invited_sunday) {
       for (let i = 0; i < guests.length; i++) {
         if (guests[i].attending_sunday === null) {
-          setError(`Please respond to the Sunday breakfast for ${guests[i].name || `guest ${i + 1}`}.`)
+          setError(`Please respond to the Sunday brunch for ${guests[i].name || `guest ${i + 1}`}.`)
           setLoading(false)
           return
         }
@@ -154,19 +154,31 @@ export default function RSVPPage() {
     }
 
     for (const guest of guests) {
-      await supabase.from('guests').update({
+      const { error: guestError } = await supabase.from('guests').update({
         name: guest.name || null,
         attending: guest.attending,
         attending_friday: party.invited_friday ? guest.attending_friday : null,
         attending_sunday: party.invited_sunday ? guest.attending_sunday : null,
-        meal_choice: guest.meal_choice || null,
-        dietary_restrictions: guest.dietary_restrictions || null,
+        meal_choice: guest.attending ? (guest.meal_choice || null) : null,
+        dietary_restrictions: guest.attending ? (guest.dietary_restrictions || null) : null,
       }).eq('id', guest.id)
+
+      if (guestError) {
+        setError('Something went wrong saving your RSVP. Please try again.')
+        setLoading(false)
+        return
+      }
     }
 
-    await supabase.from('guest_parties')
+    const { error: partyError } = await supabase.from('guest_parties')
       .update({ rsvp_submitted_at: new Date().toISOString() })
       .eq('id', party.id)
+
+    if (partyError) {
+      setError('Something went wrong saving your RSVP. Please try again.')
+      setLoading(false)
+      return
+    }
 
     setStep('confirmed')
     setLoading(false)
@@ -309,9 +321,9 @@ export default function RSVPPage() {
 
                   {party.invited_sunday && (
                     <div>
-                      <p className="guest-slot-label">Sunday Breakfast — April 4</p>
+                      <p className="guest-slot-label">Sunday Brunch — April 4</p>
                       <p style={{ fontSize: '14px', color: 'var(--charcoal)', fontWeight: 300, marginTop: '-0.5rem', marginBottom: '0.75rem' }}>
-                        Join us for a farewell continental breakfast anytime between 8AM and 10AM. Stop by whenever you wake up to grab a bite and say goodbye to the Bride and Groom before you head out.
+                        Join us for a farewell brunch anytime between 10AM and 12PM. Stop by whenever you wake up to grab a bite and say goodbye to the Bride and Groom before you head out.
                       </p>
                       {isLocked ? (
                         <p style={{ fontSize: '14px', color: 'var(--charcoal)', fontWeight: 300 }}>
@@ -372,7 +384,7 @@ export default function RSVPPage() {
             <p className="confirmed-body">
               We aren&apos;t ready for RSVPs quite yet! Please wait for your mailed invite with instructions, however, we kindly ask that you let us know early if you are unable to attend.
             </p>
-            <Link href="/home" className="btn-primary">Back to Home</Link>
+            <Link href={getTheme() === 'retro' ? '/home-retro' : '/home'} className="btn-primary">Back to Home</Link>
           </div>
         )}
 
