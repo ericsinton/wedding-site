@@ -202,6 +202,8 @@ export default function RSVPPage() {
               {party.max_guests === 1
                 ? 'You have 1 seat reserved'
                 : `You have ${party.max_guests} seats reserved`}
+              <br />
+              Please RSVP by February 22nd
             </p>
             {isLocked && (
               <div style={{
@@ -369,7 +371,7 @@ export default function RSVPPage() {
                     fontStyle: 'italic',
                     fontFamily: 'Cormorant Garamond, serif',
                   }}>
-                    You can make any changes before the RSVP deadline — just click Submit RSVP.
+                    You can make any changes before February 22nd — just click Submit RSVP.
                   </p>
                 </>
               )}
@@ -382,7 +384,7 @@ export default function RSVPPage() {
             <div className="confirmed-icon">✦</div>
             <h1 className="confirmed-heading">RSVP Coming Soon</h1>
             <p className="confirmed-body">
-              We aren&apos;t ready for RSVPs quite yet! Please wait for your mailed invite with instructions, however, we kindly ask that you let us know early if you are unable to attend.
+              We aren&apos;t ready for RSVPs quite yet! Please wait for your mailed invite with instructions, however, we kindly ask that you let us know early if you are unable to attend. The RSVP deadline is February 22nd.
             </p>
             <Link href={getTheme() === 'retro' ? '/home-retro' : '/home'} className="btn-primary">Back to Home</Link>
           </div>
