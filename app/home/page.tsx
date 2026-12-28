@@ -72,7 +72,7 @@ export default function Home() {
         </div>
         <div className="detail-item">
           <span className="detail-label">Dress Code</span>
-          <span className="detail-value">Dressy Casual</span>
+          <span className="detail-value">Semi-Formal</span>
           <span className="detail-sub">Please dress comfortably</span>
         </div>
       </section>

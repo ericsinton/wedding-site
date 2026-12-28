@@ -68,7 +68,7 @@ const faqs: FAQItem[] = [
   },
   {
     q: 'What is the dress code?',
-    a: 'The dress code is dressy casual. Please wear something you feel comfortable in. Note that the outdoor ceremony takes place on grass, so please be mindful of your footwear.',
+    a: 'The dress code is semi-formal. Please wear something you feel comfortable in. Note that the outdoor ceremony takes place on grass, so please be mindful of your footwear.',
   },
   {
     q: 'May I take photos during the ceremony?',
